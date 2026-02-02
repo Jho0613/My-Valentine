@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    /* FULL-SCREEN CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+    }
+
+    .art {
+      width: min(260px, 80vw);
+      margin: 0 auto 10px;
+      display: block;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 12px 0 18px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 150px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, background .12s ease;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: var(--yes);
+      color: #fff;
+    }
+    #yesBtn:hover { background: var(--yesHover); }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      animation: pop .35s ease;
+    }
+
+    .result h2 {
+      font-size: clamp(30px, 4.5vw, 46px);
+      margin: 10px 0;
+    }
+
+    .fireworks {
+      width: min(380px, 90vw);
+      margin: 0 auto;
+      display: block;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+    <!-- SNOOPY WITH HEART -->
+    <svg class="art snoopy" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Snoopy holding love letters">
+  <defs>
+    <style>
+      .body {
+        animation: shyLean 4.5s ease-in-out infinite;
+        transform-origin: center bottom;
+      }
+
+      .letter {
+        animation: floatUp 5s ease-in-out infinite;
+      }
+
+      .letter.delay {
+        animation-delay: 1.2s;
+      }
+
+      .heart {
+        animation: heartDrift 3.5s ease-in-out infinite;
+      }
+
+      /* arms/hands should not inherit body transform so they appear attached naturally */
+      .arms { transform-origin: center center; }
+
+      @keyframes shyLean {
+        0%,100% { transform: rotate(0deg) translateY(0); }
+        50%     { transform: rotate(-3deg) translateY(4px); }
+      }
+
+      @keyframes floatUp {
+        0%   { transform: translateY(0) scale(1); opacity: 0; }
+        20%  { opacity: 1; }
+        70%  { opacity: 1; }
+        100% { transform: translateY(-30px) scale(1.05); opacity: 0; }
+      }
+
+      @keyframes heartDrift {
+        0%,100% { transform: translate(0,0) scale(1); }
+        50%     { transform: translate(-6px,-10px) scale(1.1); }
+      }
+    </style>
+  </defs>
+
+  <!-- HEART -->
+  <path class="heart" d="M40 80 C40 65 55 60 65 70 C75 60 90 65 90 80
+                         C90 100 65 112 65 125 C65 112 40 100 40 80Z"
+        fill="#ff7aa2"/>
+
+  <!-- SMALL FLOATING LETTER (decorative) -->
+  <g class="letter" transform="translate(200,80) scale(.9)">
+    <rect width="46" height="28" rx="4" fill="#ff5c8a"/>
+    <path d="M6 6 L23 16 L40 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- SNOOPY BODY (base) -->
+  <g class="body" transform="translate(110,100)">
+    <ellipse cx="40" cy="70" rx="35" ry="45" fill="#fff"/>
+    <ellipse cx="65" cy="60" rx="10" ry="30" fill="#000"/>
+    <ellipse cx="40" cy="55" rx="4" ry="4" fill="#000"/>
+    <ellipse cx="48" cy="55" rx="4" ry="4" fill="#000"/>
+  </g>
+
+  <!-- ARMS + LETTERS (placed in front) -->
+  <g class="arms" transform="translate(95,135)">
+    <!-- Left arm -->
+    <path d="M8 8 C-6 18 -6 34 6 44 C20 56 32 52 36 44 C40 36 36 26 30 22 C24 18 14 12 8 8Z"
+          fill="#fff" stroke="#111" stroke-opacity="0.08" stroke-width="1" transform="translate(-6,-10) rotate(-12)"/>
+    <!-- Right arm -->
+    <path d="M120 8 C132 18 132 34 120 44 C104 56 92 52 88 44 C84 36 88 26 94 22 C100 18 110 12 116 8Z"
+          fill="#fff" stroke="#111" stroke-opacity="0.08" stroke-width="1" transform="translate(-46,-10) rotate(18)"/>
+
+    <!-- Envelope held in left paw -->
+    <g transform="translate(6,6) scale(.9)" style="transform-origin: center;">
+      <rect x="0" y="0" width="52" height="36" rx="4" fill="#ff5c8a" stroke="#e23b6a" stroke-width="1.6"/>
+      <path d="M0 2 L26 20 L52 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 28 L44 28" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Envelope held in right paw -->
+    <g transform="translate(64,4) scale(.95)" style="transform-origin: center;">
+      <rect x="0" y="0" width="50" height="34" rx="4" fill="#ff3b7a" stroke="#ff1f68" stroke-width="1.6"/>
+      <path d="M0 2 L25 18 L50 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M7 26 L43 26" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- small hearts/accents over letters -->
+    <path d="M44 6 C44 2 50 0 53 3 C56 0 62 2 62 6 C62 10 53 12 53 16 C53 12 44 10 44 6Z" fill="#ffd6e7" transform="translate(28,-6) scale(.4)"/>
+  </g>
+</svg>
+
+
+    <h1>Aubrey will you be my valentine?</h1>
+
+    <section class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </section>
+
+    <!-- HINT -->
+    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+
+    <section class="result" id="result">
+      <h2>YAY! 🎉</h2>
+      <img
+        class="fireworks"
+        src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif"
+        alt="Fireworks"
+      />
+    </section>
+  </main>
+
+  <script>
+    const zone = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+
+    /* ---------- CONFETTI ---------- */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+
+    function resizeConfettiCanvas() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+      confettiCanvas.style.width = "100vw";
+      confettiCanvas.style.height = "100vh";
+    }
+
+    resizeConfettiCanvas();
+    window.addEventListener("resize", resizeConfettiCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeConfettiCanvas, 150));
+
+    const confettiInstance = confetti.create(confettiCanvas, {
+      resize: false,
+      useWorker: true
+    });
+
+    function fullScreenConfetti() {
+      const end = Date.now() + 1600;
+
+      (function frame() {
+        confettiInstance({
+          particleCount: 12,
+          spread: 90,
+          startVelocity: 45,
+          ticks: 180,
+          origin: { x: Math.random(), y: Math.random() * 0.3 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+
+      setTimeout(() => {
+        confettiInstance({
+          particleCount: 300,
+          spread: 140,
+          startVelocity: 60,
+          ticks: 220,
+          origin: { x: 0.5, y: 0.55 }
+        });
+      }, 300);
+    }
+
+    /* ---------- YES BUTTON GROWS ---------- */
+    let yesScale = 1;
+    function growYes() {
+      yesScale = Math.min(2.2, yesScale + 0.1);
+      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+    }
+
+    /* ---------- NO BUTTON RUNS AWAY ---------- */
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function moveNo(px, py) {
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      let dx = (b.left + b.width / 2) - px;
+      let dy = (b.top + b.height / 2) - py;
+      let mag = Math.hypot(dx, dy) || 1;
+      dx /= mag;
+      dy /= mag;
+
+      let newLeft = (b.left - z.left) + dx * 150;
+      let newTop  = (b.top - z.top) + dy * 150;
+
+      newLeft = clamp(newLeft, 0, z.width - b.width);
+      newTop  = clamp(newTop, 0, z.height - b.height);
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top = newTop + "px";
+      noBtn.style.transform = "none";
+
+      growYes();
+    }
+
+    zone.addEventListener("pointermove", e => {
+      const b = noBtn.getBoundingClientRect();
+      const d = Math.hypot(
+        (b.left + b.width / 2) - e.clientX,
+        (b.top + b.height / 2) - e.clientY
+      );
+      if (d < 140) moveNo(e.clientX, e.clientY);
+    });
+
+    noBtn.addEventListener("click", e => e.preventDefault());
+
+    /* ---------- YES CLICK ---------- */
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      hint.style.display = "none";     // HIDE THE HINT
+      result.style.display = "block";
+      resizeConfettiCanvas();
+      fullScreenConfetti();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
